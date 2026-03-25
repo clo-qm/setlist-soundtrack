@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setlist Soundtrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #f0ede8;
+    --muted: #666;
+    --accent: #e8ff57;
+    --accent2: #ff6b35;
+    --spotify: #1DB954;
+    --danger: #ff4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ─── CONFIG MODAL ─── */
+  #config-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(8px);
+  }
+
+  .config-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 48px;
+    max-width: 560px;
+    width: 100%;
+    position: relative;
+  }
+
+  .config-box h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .config-box p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .config-box p a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .field-group {
+    margin-bottom: 20px;
+  }
+
+  .field-group label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .field-group input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .field-group input:focus { border-color: var(--accent); }
+
+  .field-group .hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 3px;
+    padding: 14px 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:active { transform: scale(0.99); }
+
+  .btn-spotify {
+    background: var(--spotify);
+    color: #000;
+    border: none;
+    border-radius: 3px;
+    padding: 12px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-spotify:hover { opacity: 0.88; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+  /* ─── HEADER ─── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  #spotify-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .dot.connected { background: var(--spotify); box-shadow: 0 0 6px var(--spotify); }
+
+  /* ─── MAIN ─── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+
+  .hero {
+    margin-bottom: 60px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    line-height: 1.7;
+  }
+
+  /* ─── SEARCH ─── */
+  .search-section {
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .search-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    max-width: 640px;
+  }
+
+  .search-bar:focus-within { border-color: var(--accent); }
+
+  #artist-search {
+    flex: 1;
+    background: var(--surface);
+    border: none;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  #artist-search::placeholder { color: var(--muted); }
+
+  #search-btn {
+    background: var(--accent);
+    border: none;
+    padding: 0 24px;
+    cursor: pointer;
+    color: #000;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  #search-btn:hover { opacity: 0.88; }
+
+  /* ─── RESULTS ─── */
+  #results-section {
+    margin-top: 48px;
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Artist Cards */
+  .artist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .artist-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .artist-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+    transform-origin: left;
+  }
+
+  .artist-card:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-2px);
+  }
+
+  .artist-card:hover::before { transform: scaleX(1); }
+
+  .artist-name {
+    font-weight: 500;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .artist-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* Setlist list */
+  #setlists-section {
+    margin-top: 48px;
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    transition: color 0.2s;
+    padding: 0;
+  }
+
+  .back-btn:hover { color: var(--text); }
+
+  .setlist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .setlist-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .setlist-card:hover {
+    border-color: var(--border);
+    background: var(--surface2);
+  }
+
+  .setlist-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    min-width: 90px;
+  }
+
+  .setlist-venue {
+    flex: 1;
+  }
+
+  .setlist-venue strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+  }
+
+  .setlist-venue span {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .setlist-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .setlist-count strong {
+    display: block;
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+
+  /* ─── SETLIST DETAIL ─── */
+  #detail-section {
+    margin-top: 48px;
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 36px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .detail-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .detail-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .detail-meta span { color: var(--accent); }
+
+  .track-list {
+    list-style: none;
+    margin-bottom: 36px;
+  }
+
+  .track-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+
+  .track-item:last-child { border-bottom: none; }
+
+  .track-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .track-name {
+    flex: 1;
+    font-size: 0.95rem;
+  }
+
+  .track-cover {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent2);
+    background: rgba(255,107,53,0.1);
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  .track-item.not-found .track-name { color: var(--muted); }
+  .track-item.not-found .track-num { opacity: 0.5; }
+
+  .track-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+  }
+
+  .track-status.found { color: var(--spotify); }
+  .track-status.not-found { color: var(--muted); }
+
+  /* ─── PLAYLIST PANEL ─── */
+  .playlist-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+  }
+
+  .playlist-panel h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  .playlist-panel .field-group { margin-bottom: 16px; }
+
+  .playlist-panel input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .playlist-panel input:focus { border-color: var(--accent); }
+
+  .playlist-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    max-width: 360px;
+    z-index: 2000;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  #toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  #toast.success { border-color: var(--spotify); color: var(--spotify); }
+  #toast.error { border-color: var(--danger); color: var(--danger); }
+  #toast.info { border-color: var(--accent); color: var(--accent); }
+
+  /* Spotify connect prompt */
+  .spotify-prompt {
+    background: rgba(29,185,84,0.06);
+    border: 1px solid rgba(29,185,84,0.2);
+    border-radius: 4px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .spotify-prompt p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--spotify);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 2;
+  }
+
+  .empty-state .big { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header { padding: 0 20px; }
+    main { padding: 40px 20px; }
+    .config-box { padding: 32px 24px; }
+    .setlist-card { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CONFIG MODAL -->
+<div id="config-modal">
+  <div class="config-box">
+    <h2>API Setup</h2>
+    <p>Enter your API credentials to get started. These are stored only in your browser session — never sent anywhere except the official APIs.<br><br>
+      Get a <a href="https://www.setlist.fm/settings/api" target="_blank">setlist.fm API key →</a> &nbsp;|&nbsp;
+      <a href="https://developer.spotify.com/dashboard" target="_blank">Spotify app →</a>
+    </p>
+
+    <div class="field-group">
+      <label>Setlist.fm API Key</label>
+      <input type="password" id="cfg-setlistfm" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+      <div class="hint">Free key from setlist.fm/settings/api</div>
+    </div>
+
+    <div class="field-group">
+      <label>Spotify Client ID</label>
+      <input type="text" id="cfg-spotify-id" placeholder="Your Spotify app client ID">
+      <div class="hint">From your Spotify Developer Dashboard app</div>
+    </div>
+
+    <div class="field-group">
+      <label>Spotify Redirect URI</label>
+      <input type="text" id="cfg-redirect" placeholder="e.g. http://localhost:3000 or this page's URL">
+      <div class="hint">Must exactly match a URI registered in your Spotify app settings. Use this page's URL: <span id="current-url" style="color:var(--accent);word-break:break-all;"></span></div>
+    </div>
+
+    <button class="btn-primary" onclick="saveConfig()">Save & Continue</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <circle cx="11" cy="11" r="10" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="11" cy="11" r="4" fill="var(--accent)"/>
+      <path d="M11 1v4M11 17v4M1 11h4M17 11h4" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Setlist <span>Soundtrack</span>
+  </div>
+  <div class="header-right">
+    <div id="spotify-status">
+      <div class="dot" id="spotify-dot"></div>
+      <span id="spotify-label">Spotify disconnected</span>
+    </div>
+    <button class="btn-ghost" onclick="openConfig()" style="font-size:0.72rem;padding:7px 14px;">⚙ Config</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Turn concerts<em>into playlists.</em></h1>
+    <p>Search for any artist, pick a show, and we'll build the exact setlist as a Spotify playlist — in seconds.</p>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <span class="search-label">Search for an artist</span>
+    <div class="search-bar">
+      <input type="text" id="artist-search" placeholder="e.g. Radiohead, Billie Eilish, The National…" onkeydown="if(event.key==='Enter')searchArtists()">
+      <button id="search-btn" onclick="searchArtists()">Search</button>
+    </div>
+  </div>
+
+  <!-- ARTIST RESULTS -->
+  <div id="results-section">
+    <div class="section-label">Artists</div>
+    <div class="artist-grid" id="artist-grid"></div>
+  </div>
+
+  <!-- SETLISTS -->
+  <div id="setlists-section">
+    <button class="back-btn" onclick="showArtistResults()">← Back to artists</button>
+    <div class="section-label" id="setlists-label">Setlists</div>
+    <div class="setlist-list" id="setlist-list"></div>
+  </div>
+
+  <!-- SETLIST DETAIL + PLAYLIST CREATOR -->
+  <div id="detail-section">
+    <button class="back-btn" id="back-to-setlists-btn">← Back to setlists</button>
+
+    <div class="detail-header">
+      <div>
+        <div class="detail-title" id="detail-title"></div>
+        <div class="detail-meta" id="detail-meta"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start;flex-wrap:wrap;" id="detail-grid">
+      <div>
+        <div class="section-label">Tracklist</div>
+        <ul class="track-list" id="track-list"></ul>
+      </div>
+
+      <div>
+        <div class="playlist-panel" id="playlist-panel">
+          <h3>Create Playlist</h3>
+          <div id="spotify-connect-area"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+const state = {
+  config: null,
+  spotifyToken: null,
+  spotifyUser: null,
+  currentArtist: null,
+  currentSetlist: null,
+  resolvedTracks: [],
+};
+
+// ─── INIT ────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  document.getElementById('current-url').textContent = location.href.split('?')[0].split('#')[0];
+
+  // Load saved config
+  const saved = sessionStorage.getItem('ss_config');
+  if (saved) {
+    state.config = JSON.parse(saved);
+    document.getElementById('config-modal').style.display = 'none';
+    prefillConfig();
+  }
+
+  // Handle Spotify OAuth callback
+  const params = new URLSearchParams(location.hash.replace('#','?'));
+  const token = params.get('access_token');
+  if (token) {
+    state.spotifyToken = token;
+    sessionStorage.setItem('ss_spotify_token', token);
+    history.replaceState(null, '', location.pathname);
+    fetchSpotifyUser();
+  } else {
+    const stored = sessionStorage.getItem('ss_spotify_token');
+    if (stored) { state.spotifyToken = stored; fetchSpotifyUser(); }
+    else updateSpotifyStatus(false);
+  }
+});
+
+function prefillConfig() {
+  if (!state.config) return;
+  document.getElementById('cfg-setlistfm').value = state.config.setlistfmKey || '';
+  document.getElementById('cfg-spotify-id').value = state.config.spotifyClientId || '';
+  document.getElementById('cfg-redirect').value = state.config.redirectUri || '';
+}
+
+function openConfig() {
+  prefillConfig();
+  document.getElementById('config-modal').style.display = 'flex';
+}
+
+function saveConfig() {
+  const key = document.getElementById('cfg-setlistfm').value.trim();
+  const cid = document.getElementById('cfg-spotify-id').value.trim();
+  const red = document.getElementById('cfg-redirect').value.trim();
+  if (!key || !cid || !red) { toast('Please fill in all fields', 'error'); return; }
+  state.config = { setlistfmKey: key, spotifyClientId: cid, redirectUri: red };
+  sessionStorage.setItem('ss_config', JSON.stringify(state.config));
+  document.getElementById('config-modal').style.display = 'none';
+  toast('Config saved ✓', 'success');
+}
+
+// ─── SPOTIFY AUTH ─────────────────────────────────────────────
+function connectSpotify() {
+  if (!state.config) { openConfig(); return; }
+  const scopes = 'playlist-modify-public playlist-modify-private user-read-private';
+  const url = `https://accounts.spotify.com/authorize?client_id=${encodeURIComponent(state.config.spotifyClientId)}&response_type=token&redirect_uri=${encodeURIComponent(state.config.redirectUri)}&scope=${encodeURIComponent(scopes)}`;
+  window.location.href = url;
+}
+
+async function fetchSpotifyUser() {
+  try {
+    const r = await fetch('https://api.spotify.com/v1/me', {
+      headers: { Authorization: `Bearer ${state.spotifyToken}` }
+    });
+    if (!r.ok) { sessionStorage.removeItem('ss_spotify_token'); state.spotifyToken = null; updateSpotifyStatus(false); return; }
+    state.spotifyUser = await r.json();
+    updateSpotifyStatus(true);
+    refreshPlaylistPanel();
+  } catch { updateSpotifyStatus(false); }
+}
+
+function updateSpotifyStatus(connected) {
+  const dot = document.getElementById('spotify-dot');
+  const label = document.getElementById('spotify-label');
+  if (connected) {
+    dot.classList.add('connected');
+    label.textContent = state.spotifyUser ? `${state.spotifyUser.display_name}` : 'Connected';
+  } else {
+    dot.classList.remove('connected');
+    label.textContent = 'Spotify disconnected';
+  }
+}
+
+// ─── SETLIST.FM SEARCH ────────────────────────────────────────
+async function searchArtists() {
+  if (!state.config?.setlistfmKey) { openConfig(); return; }
+  const q = document.getElementById('artist-search').value.trim();
+  if (!q) return;
+
+  const grid = document.getElementById('artist-grid');
+  const section = document.getElementById('results-section');
+  section.style.display = 'block';
+  document.getElementById('setlists-section').style.display = 'none';
+  document.getElementById('detail-section').style.display = 'none';
+  grid.innerHTML = `<div class="loading-row"><div class="spinner"></div>Searching setlist.fm…</div>`;
+
+  try {
+    const r = await fetch(`https://api.setlist.fm/rest/1.0/search/artists?artistName=${encodeURIComponent(q)}&p=1&sort=relevance`, {
+      headers: { 'x-api-key': state.config.setlistfmKey, 'Accept': 'application/json' }
+    });
+    if (!r.ok) throw new Error(`setlist.fm error: ${r.status}`);
+    const data = await r.json();
+    const artists = data.artist || [];
+    if (!artists.length) {
+      grid.innerHTML = `<div class="empty-state"><span class="big">🔍</span>No artists found for "${q}"</div>`;
+      return;
+    }
+    grid.innerHTML = '';
+    artists.slice(0, 12).forEach(a => {
+      const card = document.createElement('div');
+      card.className = 'artist-card';
+      card.innerHTML = `
+        <div class="artist-name">${esc(a.name)}</div>
+        <div class="artist-meta">${a.disambiguation ? esc(a.disambiguation) : '&nbsp;'}</div>
+      `;
+      card.onclick = () => loadSetlists(a);
+      grid.appendChild(card);
+    });
+  } catch(e) {
+    grid.innerHTML = `<div class="loading-row" style="color:var(--danger)">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadSetlists(artist) {
+  state.currentArtist = artist;
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('detail-section').style.display = 'none';
+  const section = document.getElementById('setlists-section');
+  const list = document.getElementById('setlist-list');
+  section.style.display = 'block';
+  document.getElementById('setlists-label').textContent = `Setlists · ${artist.name}`;
+  list.innerHTML = `<div class="loading-row"><div class="spinner"></div>Loading setlists…</div>`;
+
+  try {
+    const r = await fetch(`https://api.setlist.fm/rest/1.0/artist/${artist.mbid}/setlists?p=1`, {
+      headers: { 'x-api-key': state.config.setlistfmKey, 'Accept': 'application/json' }
+    });
+    if (!r.ok) throw new Error(`setlist.fm error: ${r.status}`);
+    const data = await r.json();
+    const setlists = (data.setlist || []).filter(s => s.sets?.set?.some(set => set.song?.length));
+    if (!setlists.length) {
+      list.innerHTML = `<div class="empty-state"><span class="big">🎸</span>No setlists with songs found.</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    setlists.slice(0, 25).forEach(s => {
+      const songs = s.sets.set.flatMap(set => set.song || []);
+      const venue = s.venue?.name || 'Unknown Venue';
+      const city = [s.venue?.city?.name, s.venue?.city?.country?.name].filter(Boolean).join(', ');
+      const card = document.createElement('div');
+      card.className = 'setlist-card';
+      card.innerHTML = `
+        <div class="setlist-date">${formatDate(s.eventDate)}</div>
+        <div class="setlist-venue">
+          <strong>${esc(venue)}</strong>
+          <span>${esc(city)}</span>
+        </div>
+        <div class="setlist-count"><strong>${songs.length}</strong>songs</div>
+      `;
+      card.onclick = () => loadSetlistDetail(s);
+      list.appendChild(card);
+    });
+  } catch(e) {
+    list.innerHTML = `<div class="loading-row" style="color:var(--danger)">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+function showArtistResults() {
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('setlists-section').style.display = 'none';
+  document.getElementById('detail-section').style.display = 'none';
+}
+
+// ─── SETLIST DETAIL ───────────────────────────────────────────
+async function loadSetlistDetail(setlist) {
+  state.currentSetlist = setlist;
+  state.resolvedTracks = [];
+  document.getElementById('setlists-section').style.display = 'none';
+  const detail = document.getElementById('detail-section');
+  detail.style.display = 'block';
+
+  document.getElementById('back-to-setlists-btn').onclick = () => {
+    detail.style.display = 'none';
+    document.getElementById('setlists-section').style.display = 'block';
+  };
+
+  const songs = setlist.sets.set.flatMap(set => set.song || []);
+  const venue = setlist.venue?.name || 'Unknown Venue';
+  const city = [setlist.venue?.city?.name, setlist.venue?.city?.country?.name].filter(Boolean).join(', ');
+  const artist = state.currentArtist?.name || '';
+
+  document.getElementById('detail-title').textContent = `${artist} — ${venue}`;
+  document.getElementById('detail-meta').innerHTML = `
+    <span>${formatDate(setlist.eventDate)}</span> · ${esc(city)}<br>
+    ${songs.length} songs
+  `;
+
+  const trackList = document.getElementById('track-list');
+  trackList.innerHTML = songs.map((s, i) => `
+    <li class="track-item" id="track-${i}">
+      <span class="track-num">${String(i+1).padStart(2,'0')}</span>
+      <span class="track-name">${esc(s.name)}${s.info ? ` <span style="color:var(--muted);font-size:0.8em">(${esc(s.info)})</span>` : ''}</span>
+      ${s.cover ? `<span class="track-cover">cover</span>` : ''}
+      <span class="track-status" id="status-${i}">—</span>
+    </li>
+  `).join('');
+
+  refreshPlaylistPanel();
+
+  // Search Spotify for tracks if connected
+  if (state.spotifyToken) {
+    await resolveTracksOnSpotify(songs, artist);
+    refreshPlaylistPanel();
+  }
+}
+
+async function resolveTracksOnSpotify(songs, artist) {
+  state.resolvedTracks = [];
+  for (let i = 0; i < songs.length; i++) {
+    const song = songs[i];
+    const statusEl = document.getElementById(`status-${i}`);
+    const itemEl = document.getElementById(`track-${i}`);
+    if (statusEl) statusEl.innerHTML = `<div class="spinner" style="width:12px;height:12px;border-width:1.5px;"></div>`;
+    try {
+      const q = `track:${song.name} artist:${song.cover?.mbid ? song.cover.name : artist}`;
+      const r = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track&limit=1`, {
+        headers: { Authorization: `Bearer ${state.spotifyToken}` }
+      });
+      const data = await r.json();
+      const track = data.tracks?.items?.[0];
+      if (track) {
+        state.resolvedTracks.push(track.uri);
+        if (statusEl) { statusEl.textContent = '✓'; statusEl.className = 'track-status found'; }
+      } else {
+        state.resolvedTracks.push(null);
+        if (statusEl) { statusEl.textContent = '✗'; statusEl.className = 'track-status not-found'; }
+        if (itemEl) itemEl.classList.add('not-found');
+      }
+    } catch {
+      state.resolvedTracks.push(null);
+      if (statusEl) { statusEl.textContent = '✗'; statusEl.className = 'track-status not-found'; }
+    }
+    await new Promise(r => setTimeout(r, 120)); // small delay to avoid rate limits
+  }
+}
+
+// ─── PLAYLIST PANEL ───────────────────────────────────────────
+function refreshPlaylistPanel() {
+  const area = document.getElementById('spotify-connect-area');
+  if (!area) return;
+  const setlist = state.currentSetlist;
+  const artist = state.currentArtist?.name || '';
+  const venue = setlist?.venue?.name || '';
+  const defaultName = setlist ? `${artist} @ ${venue} (${formatDate(setlist.eventDate)})` : '';
+
+  if (!state.spotifyToken) {
+    area.innerHTML = `
+      <div class="spotify-prompt">
+        <p>Connect your Spotify account to create a playlist from this setlist.</p>
+        <button class="btn-spotify" onclick="connectSpotify()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          Connect Spotify
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const found = state.resolvedTracks.filter(Boolean).length;
+  const total = state.resolvedTracks.length;
+  const resolving = setlist && total === 0;
+
+  area.innerHTML = `
+    ${resolving ? `<p style="color:var(--muted);font-size:0.82rem;margin-bottom:16px;font-family:'DM Mono',monospace;">Searching Spotify for tracks…</p>` : ''}
+    ${total > 0 ? `
+      <p style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted);margin-bottom:8px;">${found}/${total} tracks found on Spotify</p>
+      <div class="progress-bar"><div class="progress-fill" style="width:${total ? (found/total*100) : 0}%"></div></div>
+      <div style="margin-top:20px;">
+    ` : ''}
+    <div class="field-group" style="margin-top:16px;">
+      <label style="font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:block;">Playlist Name</label>
+      <input type="text" id="playlist-name" value="${esc(defaultName)}" placeholder="Playlist name">
+    </div>
+    <div class="field-group">
+      <label style="font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:block;">Description</label>
+      <input type="text" id="playlist-desc" value="Created by Setlist Soundtrack" placeholder="Description">
+    </div>
+    <div class="playlist-actions">
+      ${found > 0 ? `<button class="btn-spotify" onclick="createPlaylist()" id="create-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+        Create Playlist
+      </button>` : `<button class="btn-ghost" disabled>No tracks found yet</button>`}
+    </div>
+    ${total > 0 ? `</div>` : ''}
+  `;
+}
+
+async function createPlaylist() {
+  const name = document.getElementById('playlist-name')?.value?.trim();
+  const desc = document.getElementById('playlist-desc')?.value?.trim();
+  if (!name) { toast('Please enter a playlist name', 'error'); return; }
+
+  const uris = state.resolvedTracks.filter(Boolean);
+  if (!uris.length) { toast('No tracks to add', 'error'); return; }
+
+  const btn = document.getElementById('create-btn');
+  if (btn) { btn.disabled = true; btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px;"></div> Creating…`; }
+
+  try {
+    // Create playlist
+    const createRes = await fetch(`https://api.spotify.com/v1/users/${state.spotifyUser.id}/playlists`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${state.spotifyToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description: desc, public: false })
+    });
+    if (!createRes.ok) throw new Error('Failed to create playlist');
+    const playlist = await createRes.json();
+
+    // Add tracks in batches of 100
+    for (let i = 0; i < uris.length; i += 100) {
+      const batch = uris.slice(i, i + 100);
+      const addRes = await fetch(`https://api.spotify.com/v1/playlists/${playlist.id}/tracks`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${state.spotifyToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uris: batch })
+      });
+      if (!addRes.ok) throw new Error('Failed to add tracks');
+    }
+
+    toast(`🎉 Playlist "${name}" created with ${uris.length} tracks!`, 'success');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `✓ Open on Spotify`;
+      btn.onclick = () => window.open(playlist.external_urls.spotify, '_blank');
+    }
+  } catch(e) {
+    toast(`Error: ${e.message}`, 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = 'Retry'; btn.onclick = createPlaylist; }
+  }
+}
+
+// ─── UTILS ────────────────────────────────────────────────────
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const [day, month, year] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${day} ${months[parseInt(month)-1]} ${year}`;
+}
+
+function toast(msg, type='info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  setTimeout(() => { el.className = ''; }, 4000);
+}
+</script>
+</body>
+</html>
